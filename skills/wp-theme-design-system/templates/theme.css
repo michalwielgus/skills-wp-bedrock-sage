@@ -1,0 +1,71 @@
+/*
+ * Design tokens — SINGLE SOURCE OF TRUTH for every value in the design system.
+ * theme.json and wp-presets.css only reference these vars.
+ * `@theme static` (not bare @theme): emit all vars even when unused in content.
+ * Replace example values with the project's tokens; keep px comments.
+ */
+@theme static {
+  /* === Colors — semantic, RGB triplets when alpha variants are needed === */
+  --color-base-white: rgb(255 255 255);
+  --color-base-black: rgb(0 0 0);
+
+  --color-primary: rgb(209 56 109);         /* #D1386D */
+  --color-primary-lighter: rgb(242 190 207);/* #F2BECF */
+  --color-primary-darker: rgb(173 41 84);   /* #AD2954 */
+
+  --color-ink: rgb(14 27 51);               /* primary text */
+  --color-muted: rgb(90 107 130);           /* secondary text */
+  --color-soft: rgb(244 247 251);           /* alternate section bg */
+
+  --color-border-primary: rgb(155 148 184);
+  --color-border-secondary: rgb(227 226 240);
+
+  /* === Typography — families === */
+  --font-display: 'Sora', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+
+  /* === Typography — scale: one role = mobile / (laptop) / desktop === */
+  --text-hero-title-desktop: 3.5rem;        /* 56px */
+  --text-hero-title-laptop: 3rem;           /* 48px */
+  --text-hero-title-mobile: 2.125rem;       /* 34px */
+
+  --text-page-title-desktop: 2.25rem;       /* 36px */
+  --text-page-title-laptop: 2rem;           /* 32px */
+  --text-page-title-mobile: 1.625rem;       /* 26px */
+
+  --text-page-subtitle-desktop: 1.75rem;    /* 28px */
+  --text-page-subtitle-mobile: 1.375rem;    /* 22px */
+
+  --text-element-title-desktop: 1.25rem;    /* 20px */
+  --text-element-title-mobile: 1.125rem;    /* 18px */
+
+  --text-normal-desktop: 1rem;              /* 16px */
+  --text-normal-mobile: 0.9375rem;          /* 15px */
+
+  --text-small: 0.75rem;                    /* 12px — no responsive variant */
+
+  /* === Spacing tokens (section rhythm; WP preset scale lives in wp-presets.css) === */
+  --spacing-section-y-desktop: 4.375rem;    /* 70px */
+  --spacing-section-y-laptop: 4.375rem;
+  --spacing-section-y-mobile: 3.125rem;     /* 50px */
+  --spacing-inner-desktop: 1.875rem;        /* 30px */
+  --spacing-inner-mobile: 1.25rem;          /* 20px */
+
+  /* === Radii === */
+  --radius-card: 0.875rem;                  /* 14px */
+  --radius-card-lg: 1.25rem;                /* 20px */
+
+  /* === Shadows === */
+  --shadow-card: 0 1px 2px rgb(14 27 51 / 0.06), 0 2px 8px rgb(14 27 51 / 0.05);
+  --shadow-card-lg: 0 18px 48px rgb(14 27 51 / 0.14);
+
+  /* === Chrome: header heights + layers === */
+  --top-bar-height: 3.4375rem;
+  --mobile-nav-height: 4.0625rem;
+  --nav-height: 5.625rem;
+  --mobile-header-height: calc(var(--top-bar-height) + var(--mobile-nav-height));
+  --header-height: calc(var(--top-bar-height) + var(--nav-height));
+
+  --header-layer: 50;
+  --floating-layer: 49;
+}

@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "types": ["vite/client"],
+    "paths": {
+      "livewire": ["./vendor/livewire/livewire/dist/livewire.esm.js"],
+      "@scripts/*": ["./resources/js/*"],
+      "@styles/*": ["./resources/css/*"]
+    }
+  },
+  "include": ["resources/js/**/*.ts"]
+}

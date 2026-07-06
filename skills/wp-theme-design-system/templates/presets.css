@@ -1,0 +1,28 @@
+/*
+ * Responsive text-role classes — the canonical way to type text in Blade views.
+ * One class per role; composes the @theme scale (theme.css). Drop the laptop
+ * step for roles with only two sizes. Raw text-* utilities are for one-offs.
+ */
+.text-style-hero-title {
+  @apply text-hero-title-mobile lg:text-hero-title-laptop 3xl:text-hero-title-desktop;
+}
+
+.text-style-page-title {
+  @apply text-page-title-mobile lg:text-page-title-laptop 3xl:text-page-title-desktop;
+}
+
+.text-style-page-subtitle {
+  @apply text-page-subtitle-mobile lg:text-page-subtitle-desktop;
+}
+
+.text-style-element-title {
+  @apply text-element-title-mobile lg:text-element-title-desktop;
+}
+
+.text-style-normal {
+  @apply text-normal-mobile lg:text-normal-desktop;
+}
+
+.text-style-small {
+  @apply text-small;
+}

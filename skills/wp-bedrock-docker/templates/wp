@@ -1,0 +1,3 @@
+#!/bin/sh
+# Global `wp` inside the app container → Bedrock's wp-cli (composer dev dep).
+exec /app/vendor/bin/wp "$@"

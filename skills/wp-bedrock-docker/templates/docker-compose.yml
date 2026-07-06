@@ -1,0 +1,106 @@
+# Bedrock + Sage 11 dev stack — public images only, no builds.
+# THEME_NAME and APP_PORT are interpolated from the project .env file.
+services:
+  app:
+    image: webdevops/php-nginx:${PHP_VERSION:-8.4}-alpine
+    ports:
+      - '${APP_PORT:-8080}:80'   # localhost fallback; primary access via http://${APP_HOST}
+    environment:
+      WEB_DOCUMENT_ROOT: /app/web
+      PHP_MEMORY_LIMIT: 512M
+      PHP_MAX_EXECUTION_TIME: 300
+      PHP_POST_MAX_SIZE: 128M
+      PHP_UPLOAD_MAX_FILESIZE: 128M
+      PHP_OPCACHE_VALIDATE_TIMESTAMPS: 1
+    volumes:
+      - ./:/app
+      # global `wp` in PATH (bin/wp wrapper → Bedrock's vendor/bin/wp);
+      # needed by the theme's post-autoload-dump (wp acorn package:discover)
+      - ./bin/wp:/usr/local/bin/wp:ro
+    networks:
+      - default
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${PROXY_NETWORK:-wp-local}
+      - traefik.http.routers.${APP_SLUG:-app}.rule=Host(`${APP_HOST:-localhost}`)
+      - traefik.http.routers.${APP_SLUG:-app}.entrypoints=http
+      - traefik.http.services.${APP_SLUG:-app}.loadbalancer.server.port=80
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # One-shot dependency install on every `up` (yarn only — never mix with npm).
+  # The Vite dev server runs on the HOST: `yarn dev` in the theme dir.
+  # Container-dev fallback: docker compose run --rm -p ${VITE_PORT}:${VITE_PORT} node yarn dev
+  node:
+    image: node:22-alpine
+    working_dir: /app/web/app/themes/${THEME_NAME:-main}
+    command: yarn install
+    restart: 'no'
+    environment:
+      APP_URL: http://${APP_HOST:-localhost}
+      VITE_PORT: ${VITE_PORT:-5173}
+    volumes:
+      - ./:/app
+
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-wordpress}
+      MARIADB_USER: ${DB_USER:-wordpress}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-wordpress}
+      MARIADB_ROOT_PASSWORD: root
+    volumes:
+      - db_data:/var/lib/mysql
+      # Auto-import: db/*.sql and db/*.sql.gz run on FIRST init only (empty volume).
+      # Re-import: docker compose down -v && docker compose up -d
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s   # large dumps: raise so import finishes before healthcheck gives up
+
+  # --- Optional services: enable via COMPOSE_PROFILES in .env (e.g. 'redis,phpmyadmin') ---
+
+  redis:
+    image: redis:7-alpine
+    profiles: [redis]
+    ports:
+      - '${REDIS_PORT:-6379}:6379'
+
+  rabbit:
+    image: rabbitmq:4-management-alpine
+    profiles: [rabbit]
+    ports:
+      - '${RABBIT_PORT:-5672}:5672'
+      - '${RABBIT_UI_PORT:-15672}:15672'   # management UI, guest/guest
+
+  phpmyadmin:
+    image: phpmyadmin
+    profiles: [phpmyadmin]
+    environment:
+      PMA_HOST: db
+      PMA_USER: ${DB_USER:-wordpress}
+      PMA_PASSWORD: ${DB_PASSWORD:-wordpress}
+    ports:
+      - '${PMA_PORT:-8083}:80'
+    depends_on:
+      - db
+
+  mail:
+    image: axllent/mailpit
+    profiles: [mail]
+    ports:
+      - '${MAIL_UI_PORT:-8025}:8025'   # web UI; SMTP inside the network: mail:1025
+
+volumes:
+  db_data:
+
+networks:
+  proxy:
+    name: ${PROXY_NETWORK:-wp-local}
+    external: true
+

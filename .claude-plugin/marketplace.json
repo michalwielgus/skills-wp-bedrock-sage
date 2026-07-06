@@ -1,0 +1,14 @@
+{
+  "name": "michalwielgus",
+  "owner": {
+    "name": "Michał Mięculewicz-Wielgus",
+    "url": "https://github.com/michalwielgus"
+  },
+  "plugins": [
+    {
+      "name": "wp-bedrock-sage",
+      "source": ".",
+      "description": "WordPress development the Develtio way: Bedrock + Sage 11 spawning on public Docker images, ACF Composer blocks, Livewire 4 + TypeScript baseline, theme.json design systems, and Pest testing."
+    }
+  ]
+}
