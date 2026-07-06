@@ -72,6 +72,6 @@ for (const skill of fs.readdirSync(path.join(ROOT, 'skills'))) {
   console.log(`  - ${skill}`);
 }
 console.log('\nStart a new WordPress project by asking Claude Code:');
-console.log('  "Postaw mi nowy projekt Bedrock + Sage w Dockerze"');
+console.log('  "Spin up a new Bedrock + Sage project in Docker"');
 console.log('\nProject CLAUDE.md + guidelines are snapshotted into each project');
 console.log('automatically by bin/up.sh (wp-bedrock-docker skill).');

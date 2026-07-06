@@ -58,7 +58,7 @@ Plus:
 Start a new session in Claude Code and ask:
 
 ```
-Postaw mi nowy projekt Bedrock + Sage w Dockerze, z redisem i phpmyadmin
+Spin up a new Bedrock + Sage project in Docker, with redis and phpmyadmin
 ```
 
 or point it at an existing Bedrock repo with a `db/db.sql.gz` dump — the skills
