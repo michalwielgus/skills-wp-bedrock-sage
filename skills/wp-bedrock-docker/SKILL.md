@@ -136,7 +136,7 @@ Fresh Sage ships **empty** `resources/js/app.js`/`editor.js` and no Livewire. Th
 
 ```bash
 THEME=web/app/themes/<theme>
-TPL=~/.claude/skills/wp-sage-boilerplate/templates
+TPL=../wp-sage-boilerplate/templates   # sibling of this skill — resolve relative to this SKILL.md's directory
 
 rm "$THEME/resources/js/app.js" "$THEME/resources/js/editor.js"
 mkdir -p "$THEME/resources/js/types" "$THEME/resources/js/alpineModules" "$THEME/resources/js/alpineExtensions"
@@ -208,11 +208,20 @@ End every scaffold by running the boot script — it starts ALL services (includ
 bin/up.sh
 ```
 
+Then snapshot the project docs from the sibling **wp-sage-guidelines** skill (resolve `GDL` relative to this SKILL.md's directory; skip with a notice if that skill is not installed):
+
+```bash
+GDL=../wp-sage-guidelines
+sed -e "s|<theme-name>|<theme>|g" -e "s|<https://project.test>|http://<APP_HOST from .env>|g" \
+    "$GDL/templates/CLAUDE-wp-sage.md" > CLAUDE.md
+mkdir -p .claude/guidelines && cp "$GDL"/references/wp-sage-*.md .claude/guidelines/
+```
+
 The scaffold is NOT complete until all of these hold:
 
 - `test -d web/app/themes/<theme>/node_modules` (yarn install actually ran)
 - `test -f web/app/themes/<theme>/yarn.lock && ! test -f web/app/themes/<theme>/package-lock.json`
-- `CLAUDE.md` exists in the project root and `.claude/guidelines/` holds the wp-sage guidelines (up.sh snapshots them from `~/.claude/templates/` + `~/.claude/guidelines/`); fill the remaining CLAUDE.md placeholders (multisite, project notes) — both are committed with the initial commit
+- `CLAUDE.md` exists in the project root and `.claude/guidelines/` holds the wp-sage guidelines (snapshot step below); fill the remaining CLAUDE.md placeholders (multisite, project notes) — both are committed with the initial commit
 - front returns 200 on the domain (curl with `--resolve` if the hosts entry needs the user's sudo)
 - the reply to the user ends with the URL report incl. WP admin credentials
 

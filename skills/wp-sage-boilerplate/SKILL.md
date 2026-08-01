@@ -166,4 +166,4 @@ Verified end-to-end (component render + `wire:click` round-trip over the hashed 
 
 - Creating blocks: **wp-sage-blocks** skill.
 - Tests: **wp-sage-testing** skill.
-- Code style details: `~/.claude/guidelines/wp-sage-php.md`, `~/.claude/guidelines/wp-sage-blade.md`.
+- Code style details: `../wp-sage-guidelines/references/wp-sage-php.md`, `../wp-sage-guidelines/references/wp-sage-blade.md` (sibling **wp-sage-guidelines** skill; if not installed, follow the summary rules in this file).

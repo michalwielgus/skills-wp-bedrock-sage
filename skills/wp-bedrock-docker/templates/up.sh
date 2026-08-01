@@ -91,19 +91,6 @@ set_env APP_SLUG "$APP_SLUG"
 # literal value — ${APP_HOST} interpolation would break when APP_HOST is defined later in the file
 sed -i '' "s|^WP_HOME=.*|WP_HOME='http://${APP_HOST}'|" .env
 
-# --- 2a. project docs: CLAUDE.md + guidelines (snapshots of the global set) --------
-if [ ! -f CLAUDE.md ] && [ -f "$HOME/.claude/templates/CLAUDE-wp-sage.md" ]; then
-  sed -e "s|<theme-name>|${THEME_NAME}|g" \
-      -e "s|<https://project.test>|http://${APP_HOST}|g" \
-      "$HOME/.claude/templates/CLAUDE-wp-sage.md" > CLAUDE.md
-  echo "→ CLAUDE.md created from the global template"
-fi
-if [ ! -d .claude/guidelines ] && ls "$HOME"/.claude/guidelines/wp-sage-*.md >/dev/null 2>&1; then
-  mkdir -p .claude/guidelines
-  cp "$HOME"/.claude/guidelines/wp-sage-*.md .claude/guidelines/
-  echo "→ .claude/guidelines/ copied (project-local snapshot)"
-fi
-
 # --- 3. reverse proxy on :80 (Host-header routing) -------------------------------
 # ALWAYS resolve the proxy network from whoever actually publishes :80 — a stale
 # PROXY_NETWORK (e.g. runner LB started/stopped since last run) causes 504s,

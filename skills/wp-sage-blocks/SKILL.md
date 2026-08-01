@@ -7,7 +7,7 @@ description: Use when creating or editing Gutenberg blocks in a Sage 11 theme wi
 
 ## Overview
 
-Every block extends the theme's `App\Blocks\Abstract\BaseBlock` (see **wp-sage-boilerplate** skill) and follows one contract: PHP class defines metadata + fields + view data; the Blade view renders markup with Tailwind classes formatted per `~/.claude/guidelines/wp-sage-blade.md`.
+Every block extends the theme's `App\Blocks\Abstract\BaseBlock` (see **wp-sage-boilerplate** skill) and follows one contract: PHP class defines metadata + fields + view data; the Blade view renders markup with Tailwind classes formatted per `../wp-sage-guidelines/references/wp-sage-blade.md` (sibling **wp-sage-guidelines** skill).
 
 Naming: class `PascalCase` (`ProcessSteps`) → view `resources/views/blocks/kebab-case.blade.php` (`process-steps.blade.php`) → block name `acf/process-steps`. Field group slug: `block_snake_case`.
 
@@ -144,7 +144,7 @@ The theme must disable ACF's extra InnerBlocks wrapper (`acf/blocks/wrap_fronten
 ```
 
 - Root element always gets `id` (anchor fallback to block id) and `$block->classes`.
-- Class lists use `@class([...])` (or `$attributes->class(Arr::toCssClasses([...]))` in components): **one array entry per line**, entries grouped and ordered per the WordPress CSS coding standards — display → positioning → box model → colors & typography → other; conditional entries (`'…' => $condition`) come last. Full rules with examples: `~/.claude/guidelines/wp-sage-blade.md`.
+- Class lists use `@class([...])` (or `$attributes->class(Arr::toCssClasses([...]))` in components): **one array entry per line**, entries grouped and ordered per the WordPress CSS coding standards — display → positioning → box model → colors & typography → other; conditional entries (`'…' => $condition`) come last. Full rules with examples: `../wp-sage-guidelines/references/wp-sage-blade.md` (sibling **wp-sage-guidelines** skill).
 - Reusable UI goes through anonymous Blade components (`<x-button>`, `<x-heading>`, `<x-constrained>`), never copy-pasted markup. Variant classes come from enums (`ButtonStyle::class()` → `tw-button--primary`).
 - Interactivity via Alpine (`x-data`, `x-show`, `x-collapse`); heavier logic as lazy modules in `resources/js/alpineModules/` loaded through async-alpine — no inline `<script>`.
 - Iterate collections with `@each('partials.x.y', $items, 'item')` or `@foreach` over DTOs; escape by default, `{!! !!}` only for trusted WP content (titles, WYSIWYG).
