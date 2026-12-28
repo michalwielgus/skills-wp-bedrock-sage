@@ -321,7 +321,7 @@ What it does, in order (idempotent):
 7. `BUILD=1 bin/up.sh` additionally runs a production asset build (`docker compose run --rm node pnpm build`).
 8. Prints the URL report (front, admin + credentials, Vite, enabled profile services).
 
-Existing theme with a `yarn.lock` or `package-lock.json`: keep its manager. Replace `pnpm` with it in `docker-compose.yml` (`command`) and `bin/up.sh`; do not migrate the lockfile as a side effect.
+Existing theme with a `yarn.lock` or `package-lock.json`: keep its manager. Replace `pnpm` with it in `docker-compose.yml` (`command`) and `bin/up.sh`, and in the commands below (npm needs `npm run dev`, `npm run build`, `npx tsc`); do not migrate the lockfile as a side effect.
 
 Host and container swap `node_modules` between their platforms: `pnpm install` and `pnpm build` rebuild it on their own, `pnpm add` stops with "Unexpected store location". Run `pnpm install` on the same side first, then `pnpm add`.
 

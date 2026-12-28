@@ -15,7 +15,7 @@
 
 ## Commands
 
-Run from the theme directory:
+Run from the theme directory (use the theme's own manager if it has a `yarn.lock` or `package-lock.json`):
 
 ```bash
 pnpm dev             # Vite dev server (HMR)

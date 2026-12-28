@@ -202,7 +202,7 @@ fi
 # --- 8. optional production build ---------------------------------------------------
 if [ "${BUILD:-0}" = "1" ]; then
   echo "→ production asset build"
-  docker compose run --rm node pnpm build 2>&1 | tail -3
+  docker compose run --rm node pnpm run build 2>&1 | tail -3
 fi
 
 # --- 9. report -----------------------------------------------------------------------

@@ -22,7 +22,8 @@ composer require --dev laravel/pint
 # if redis caching is needed — match the illuminate major Acorn ships (currently 13):
 composer require illuminate/redis:^13.0 predis/predis:^3.0
 
-# pnpm by default; a theme that already has a yarn.lock or package-lock.json keeps its manager
+# pnpm by default; a theme that already has a yarn.lock or package-lock.json keeps its manager.
+# In a wp-bedrock-docker project prefix with `docker compose run --rm node`, or run `pnpm install` on the host first.
 pnpm add alpinejs @alpinejs/collapse @alpinejs/focus async-alpine swiper
 pnpm add -D typescript typescript-eslint eslint @wordpress/dom-ready \
   prettier stylelint stylelint-config-standard-scss stylelint-config-tailwindcss

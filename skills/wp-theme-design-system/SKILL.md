@@ -74,7 +74,7 @@ Without this, WP prints its own static `--wp--preset--*` values and the responsi
 
 ## Step 4 — verify
 
-1. `pnpm build` — vite must emit `public/build/assets/theme.json` without errors; inspect it: palette slugs present, fontSizes carry fluid/var values.
+1. `pnpm build` (or the theme's own manager if it has a `yarn.lock` or `package-lock.json`) — vite must emit `public/build/assets/theme.json` without errors; inspect it: palette slugs present, fontSizes carry fluid/var values.
 2. Frontend: section paddings change across the breakpoints (resize or Playwright at 375px vs 1440px); headings shrink on mobile.
 3. Editor: spacing picker shows the 20–80 scale, font-size picker the named roles, palette only the project colors (no WP defaults).
 4. `grep -R "wp_enqueue_global_styles" app/` — removals in place.
