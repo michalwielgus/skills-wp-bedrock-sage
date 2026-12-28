@@ -4,7 +4,7 @@
 # → containers → composer installs → DB import → assets → URL report.
 #
 # Usage:
-#   bin/up.sh                                  # boot everything (dev server: `yarn dev` on the host)
+#   bin/up.sh                                  # boot everything (dev server: `pnpm dev` on the host)
 #   bin/up.sh --app-port 8090 --vite-port 5180 # override ports (persisted to .env)
 #   bin/up.sh --host moje.example.test         # pin a custom domain (persisted)
 #   bin/up.sh --tld test                       # TLD for the derived domain (default: test)
@@ -155,7 +155,7 @@ if [ ! -f bin/wp ]; then
   chmod +x bin/wp
 fi
 
-# --- 5. containers (node service one-shots `yarn install`; dev = host `yarn dev`) --
+# --- 5. containers (node service one-shots `pnpm install`; dev = host `pnpm dev`) --
 echo "→ docker compose up"
 docker compose up -d
 
@@ -168,12 +168,13 @@ if [ -f "web/app/themes/${THEME_NAME}/composer.json" ]; then
   docker compose exec -T -w "/app/web/app/themes/${THEME_NAME}" app composer install --no-interaction --no-progress 2>&1 | tail -1
 fi
 
-# --- 6a. yarn install (theme) -------------------------------------------------------
+# --- 6a. pnpm install (theme) -------------------------------------------------------
 # Explicit and ALWAYS on every up — the node one-shot at compose-up time runs before
 # the theme exists on a fresh scaffold, so it cannot be relied on.
 if [ -f "web/app/themes/${THEME_NAME}/package.json" ]; then
-  echo "→ yarn install (theme: ${THEME_NAME})"
-  docker compose run --rm node yarn install 2>&1 | tail -1
+  echo "→ pnpm install (theme: ${THEME_NAME})"
+  docker compose wait node >/dev/null 2>&1 || true
+  docker compose run --rm node pnpm install 2>&1 | tail -1
 fi
 
 # --- 7. DB: import when WordPress has no tables and a dump exists ------------------
@@ -201,7 +202,7 @@ fi
 # --- 8. optional production build ---------------------------------------------------
 if [ "${BUILD:-0}" = "1" ]; then
   echo "→ production asset build"
-  docker compose run --rm node yarn build 2>&1 | tail -3
+  docker compose run --rm node pnpm build 2>&1 | tail -3
 fi
 
 # --- 9. report -----------------------------------------------------------------------
@@ -210,7 +211,7 @@ echo "✔ Project is up:"
 echo "  Front:     http://${APP_HOST}"
 echo "  WP Admin:  http://${APP_HOST}/wp/wp-admin  (admin / admin unless changed)"
 echo "  (port ${APP_PORT} stays published for debugging: curl -H 'Host: ${APP_HOST}' http://localhost:${APP_PORT})"
-echo "  Vite dev:  yarn dev w web/app/themes/${THEME_NAME} → http://localhost:${VITE_PORT:-5173} (deps zainstalowane przez kontener node)"
+echo "  Vite dev:  pnpm dev w web/app/themes/${THEME_NAME} → http://localhost:${VITE_PORT:-5173} (deps zainstalowane przez kontener node)"
 case "${COMPOSE_PROFILES:-}" in *phpmyadmin*) echo "  phpMyAdmin: http://localhost:${PMA_PORT:-8083}";; esac
 case "${COMPOSE_PROFILES:-}" in *rabbit*)     echo "  RabbitMQ:  http://localhost:${RABBIT_UI_PORT:-15672} (guest/guest)";; esac
 case "${COMPOSE_PROFILES:-}" in *mail*)       echo "  Mailpit:   http://localhost:${MAIL_UI_PORT:-8025}";; esac

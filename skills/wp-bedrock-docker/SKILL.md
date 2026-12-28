@@ -15,7 +15,7 @@ Images (all multi-arch amd64/arm64, verified 2026-07):
 |---|---|---|
 | app (nginx + PHP-FPM + composer) | `webdevops/php-nginx:${PHP_VERSION}-alpine` | Full WP extension set (mysqli, gd, intl, exif, redis…), composer inside — also used for `create-project`, so the lock always matches the runtime PHP |
 | db | `mariadb:11` | Official, has `healthcheck.sh` |
-| node (Vite) | `node:22-alpine` | Dependency installs / builds (yarn); dev server runs on the host |
+| node (Vite) | `node:22-alpine` | Dependency installs / builds (pnpm via corepack); dev server runs on the host |
 | mail (optional) | `axllent/mailpit` | SMTP catcher, UI on :8025 |
 | redis (optional) | `redis:7-alpine` | For Acorn/illuminate cache |
 
@@ -109,8 +109,8 @@ docker compose exec -w /app app composer create-project roots/sage web/app/theme
 Patch `web/app/themes/<theme>/vite.config.js` — **three mandatory changes**:
 
 1. `base` ships hardcoded as `'/app/themes/sage/public/build/'` → replace `sage` with `<theme>`.
-2. **Delete** Sage's `if (! process.env.APP_URL) { … 'http://example.test' }` block — APP_URL comes from the Bedrock `.env` (otherwise host-side `yarn dev` banners show `example.test`).
-3. Read the Bedrock root `.env` via `loadEnv` — not just `process.env` — so a host-side `yarn dev` (where shell env is unset) picks the project's port and URL:
+2. **Delete** Sage's `if (! process.env.APP_URL) { … 'http://example.test' }` block — APP_URL comes from the Bedrock `.env` (otherwise host-side `pnpm dev` banners show `example.test`).
+3. Read the Bedrock root `.env` via `loadEnv` — not just `process.env` — so a host-side `pnpm dev` (where shell env is unset) picks the project's port and URL:
 
 ```js
 import { loadEnv } from 'vite'
@@ -151,11 +151,10 @@ docker compose exec -w /app/$THEME app composer require livewire/livewire:^4.0 -
 docker compose exec -w /app/$THEME app composer config scripts.post-autoload-dump \
   --json '["Roots\\Acorn\\ComposerScripts::postAutoloadDump", "wp acorn package:discover --ansi --allow-root"]'
 
-# yarn ONLY (Michał's package manager) — never npm; a stray package-lock.json must be deleted
-docker run --rm -v "$PWD":/app -w /app/$THEME node:22-alpine sh -c "
-  rm -f package-lock.json &&
-  yarn add alpinejs @alpinejs/collapse @alpinejs/focus async-alpine &&
-  yarn add -D typescript typescript-eslint eslint @wordpress/dom-ready"
+# pnpm is the default package manager; a stray package-lock.json must be deleted
+rm -f "$THEME/package-lock.json"
+docker compose run --rm node pnpm add alpinejs @alpinejs/collapse @alpinejs/focus async-alpine
+docker compose run --rm node pnpm add -D typescript typescript-eslint eslint @wordpress/dom-ready
 ```
 
 Then wire it up (details in **wp-sage-boilerplate** → "Livewire 4 wiring"):
@@ -164,26 +163,26 @@ Then wire it up (details in **wp-sage-boilerplate** → "Livewire 4 wiring"):
 - `functions.php`: `Application::configure()->withProviders([...])->withRouting(wordpress: true)->boot();`
 - `layouts/app.blade.php`: `@vite(['resources/css/app.css', 'resources/js/app.ts'])`, `@livewireStyles` in head, `@livewireScriptConfig` before `wp_footer()` (never `@livewireScripts` — the ESM bundle in `app.ts` already boots Livewire/Alpine).
 
-Verify before moving on: `npx tsc --noEmit` passes (run via the node image) and no `resources/js/*.js` entries remain.
+Verify before moving on: `docker compose run --rm node pnpm exec tsc --noEmit` passes and no `resources/js/*.js` entries remain.
 
 ### 6. Assets + activation
 
-**`yarn install` is a mandatory scaffold step** — run it explicitly after the theme
+**`pnpm install` is a mandatory scaffold step** — run it explicitly after the theme
 exists (the node one-shot at compose-up time ran before the theme was created, so it
-installed nothing; `yarn add` in step 5a covers it only as a side effect):
+installed nothing; `pnpm add` in step 5a covers it only as a side effect):
 
 ```bash
-docker compose run --rm node yarn install
+docker compose run --rm node pnpm install
 ```
 
-Production-style build (one-off, yarn only — never npm):
+Production-style build (one-off):
 
 ```bash
-docker compose run --rm node yarn build
+docker compose run --rm node pnpm build
 ```
 
-Dev server (HMR): `yarn dev` on the host in the theme dir, container fallback
-`docker compose run --rm -p ${VITE_PORT}:${VITE_PORT} node yarn dev`.
+Dev server (HMR): `pnpm dev` on the host in the theme dir, container fallback
+`docker compose run --rm -p ${VITE_PORT}:${VITE_PORT} node pnpm dev`.
 
 Activate and verify:
 
@@ -202,7 +201,7 @@ git init && git add -A && git commit -m "🎉 Initial commit"
 
 ### 8. Finish: `bin/up.sh` + verification
 
-End every scaffold by running the boot script — it starts ALL services (including the `node` one-shot that runs `yarn install`), syncs the domain, and prints the URL report:
+End every scaffold by running the boot script — it starts ALL services (including the `node` one-shot that runs `pnpm install`), syncs the domain, and prints the URL report:
 
 ```bash
 bin/up.sh
@@ -219,8 +218,8 @@ mkdir -p .claude/guidelines && cp "$GDL"/references/wp-sage-*.md .claude/guideli
 
 The scaffold is NOT complete until all of these hold:
 
-- `test -d web/app/themes/<theme>/node_modules` (yarn install actually ran)
-- `test -f web/app/themes/<theme>/yarn.lock && ! test -f web/app/themes/<theme>/package-lock.json`
+- `test -d web/app/themes/<theme>/node_modules` (pnpm install actually ran)
+- `test -f web/app/themes/<theme>/pnpm-lock.yaml && ! test -f web/app/themes/<theme>/package-lock.json`
 - `CLAUDE.md` exists in the project root and `.claude/guidelines/` holds the wp-sage guidelines (snapshot step above); fill the remaining CLAUDE.md placeholders (multisite, project notes) — commit both now, since step 7 ran before they existed
 - front returns 200 on the domain (curl with `--resolve` if the hosts entry needs the user's sudo)
 - the reply to the user ends with the URL report incl. WP admin credentials
@@ -315,14 +314,18 @@ What it does, in order (idempotent):
 
 1. Creates `.env` from `.env.example` if missing (generates `APP_KEY` + salts).
 2. Derives the domain from the current git branch and **keeps it in sync** — after a branch switch the next `bin/up.sh` moves the domain (`main.x.test` → `feature-y.x.test`), updates `WP_HOME`, adds the hosts entry, and search-replaces old URLs in the DB. `--host` pins a fixed domain (`APP_HOST_PINNED=1`).
-3. `docker compose up -d` — the `node` service one-shots `yarn install` (yarn only — never mix with npm; no ports published, so it never fights the host dev server).
+3. `docker compose up -d` — the `node` service one-shots `pnpm install` (no ports published, so it never fights the host dev server).
 4. `composer install` in the Bedrock root **and** in the theme (containers have composer — nothing needed on the host).
-5. **`yarn install` in the theme, explicitly, on every run** (`docker compose run --rm node yarn install`) — the node one-shot in step 3 runs before the theme exists on a fresh scaffold, so this step is the reliable one.
+5. **`pnpm install` in the theme, explicitly, on every run** (`docker compose run --rm node pnpm install`) — the node one-shot in step 3 runs before the theme exists on a fresh scaffold, so this step is the reliable one.
 6. If the database has no WP tables: imports `db/db.sql*` via `bin/db-import.sh`, or prints the `wp core install` command when there's no dump.
-7. `BUILD=1 bin/up.sh` additionally runs a production asset build (`docker compose run --rm node yarn build`).
+7. `BUILD=1 bin/up.sh` additionally runs a production asset build (`docker compose run --rm node pnpm build`).
 8. Prints the URL report (front, admin + credentials, Vite, enabled profile services).
 
-Dev server: **`yarn dev` on the host** (deps already installed by the node service; `vite.config.js` reads `VITE_PORT` from the Bedrock `.env` via loadEnv). Container fallback: `docker compose run --rm -p 5173:5173 node yarn dev`.
+Existing theme with a `yarn.lock` or `package-lock.json`: keep its manager. Replace `pnpm` with it in `docker-compose.yml` (`command`) and `bin/up.sh`; do not migrate the lockfile as a side effect.
+
+Host and container swap `node_modules` between their platforms: `pnpm install` and `pnpm build` rebuild it on their own, `pnpm add` stops with "Unexpected store location". Run `pnpm install` on the same side first, then `pnpm add`.
+
+Dev server: **`pnpm dev` on the host** (deps already installed by the node service; `vite.config.js` reads `VITE_PORT` from the Bedrock `.env` via loadEnv). Container fallback: `docker compose run --rm -p 5173:5173 node pnpm dev`.
 
 ## Existing project: auto-import a database dump
 
@@ -408,7 +411,7 @@ VITE_PORT=5174
 | Dump present but site empty after `up` | Volume wasn't empty when initdb ran — `docker compose down -v && docker compose up -d` |
 | Vite build: `UNLOADABLE_DEPENDENCY … vendor/livewire/…/livewire.esm.js` | Incomplete vendor package (composer killed mid-extract) — `rm -rf vendor/<pkg> && composer install` |
 | Port "already allocated" but `lsof` shows no listener | Stale docker-proxy allocation after a daemon crash — bump the port in `.env` or restart Docker Desktop |
-| `composer`/`npm` in containers hang for minutes | Docker Desktop daemon is wedged, not the network — check `docker info`, restart Docker Desktop |
+| `composer`/`pnpm` in containers hang for minutes | Docker Desktop daemon is wedged, not the network — check `docker info`, restart Docker Desktop |
 | `ERR_NAME_NOT_RESOLVED` on the domain | Missing `/etc/hosts` entry (up.sh's sudo step was skipped), or a `.local` TLD — macOS sends `*.local` to mDNS; use `.test` |
 | `.test` domain spins ~30s, then name-not-resolved | Dead resolver behind `/etc/resolver/test` (Herd/Valet installed but stopped) — add the `/etc/hosts` entry (takes precedence) or start Herd |
 | Domain resolves but traefik returns 504 | App is on a different network than the traefik answering :80 (stale `PROXY_NETWORK` — rerun `bin/up.sh`, it re-detects from the :80 publisher), or missing `traefik.docker.network=${PROXY_NETWORK}` label |

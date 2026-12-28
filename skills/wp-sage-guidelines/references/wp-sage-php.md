@@ -5,7 +5,7 @@ How PHP is written in Michał's Sage themes (`app/` inside the theme). Complemen
 ## General
 
 - New PHP files: `declare(strict_types=1);` (existing Sage scaffolding may lack it — don't mass-retrofit).
-- Formatting: Pint, `laravel` preset (`composer.json` script or `npm run lint:php`).
+- Formatting: Pint, `laravel` preset (`composer.json` script or `pnpm lint:php`).
 - Never suppress errors; return `null`/empty collections at WP boundaries instead of letting `false` leak (`get_post($id) ?: null`, `get_the_terms(...) ?: []`).
 - All admin/user-facing strings: `__('…', '<textdomain>')`.
 

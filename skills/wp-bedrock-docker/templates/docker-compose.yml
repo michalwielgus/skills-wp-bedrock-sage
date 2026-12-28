@@ -30,19 +30,27 @@ services:
       db:
         condition: service_healthy
 
-  # One-shot dependency install on every `up` (yarn only — never mix with npm).
-  # The Vite dev server runs on the HOST: `yarn dev` in the theme dir.
-  # Container-dev fallback: docker compose run --rm -p ${VITE_PORT}:${VITE_PORT} node yarn dev
+  # One-shot dependency install on every `up`. pnpm comes from corepack; its
+  # binary and store live in the pnpm_data volume, so nothing lands in the project.
+  # The Vite dev server runs on the HOST: `pnpm dev` in the theme dir.
+  # Container-dev fallback: docker compose run --rm -p ${VITE_PORT}:${VITE_PORT} node pnpm dev
   node:
     image: node:22-alpine
     working_dir: /app/web/app/themes/${THEME_NAME:-main}
-    command: yarn install
+    entrypoint: ['sh', '-c', 'corepack enable && exec "$$@"', '--']
+    command: pnpm install
     restart: 'no'
     environment:
       APP_URL: http://${APP_HOST:-localhost}
       VITE_PORT: ${VITE_PORT:-5173}
+      CI: 'true'   # no TTY: pnpm must not prompt
+      COREPACK_HOME: /pnpm/corepack
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: 0
+      pnpm_config_store_dir: /pnpm/store
+      pnpm_config_frozen_lockfile: 'false'
     volumes:
       - ./:/app
+      - pnpm_data:/pnpm
 
   db:
     image: mariadb:11
@@ -98,6 +106,7 @@ services:
 
 volumes:
   db_data:
+  pnpm_data:
 
 networks:
   proxy:

@@ -22,9 +22,9 @@ composer require --dev laravel/pint
 # if redis caching is needed — match the illuminate major Acorn ships (currently 13):
 composer require illuminate/redis:^13.0 predis/predis:^3.0
 
-# yarn ONLY — never npm; delete a stray package-lock.json if present
-yarn add alpinejs @alpinejs/collapse @alpinejs/focus async-alpine swiper
-yarn add -D typescript typescript-eslint eslint @wordpress/dom-ready \
+# pnpm by default; a theme that already has a yarn.lock or package-lock.json keeps its manager
+pnpm add alpinejs @alpinejs/collapse @alpinejs/focus async-alpine swiper
+pnpm add -D typescript typescript-eslint eslint @wordpress/dom-ready \
   prettier stylelint stylelint-config-standard-scss stylelint-config-tailwindcss
 ```
 
@@ -148,11 +148,11 @@ Verified end-to-end (component render + `wire:click` round-trip over the hashed 
 - `pint.json`: `"preset": "laravel"` + `ordered_imports`, `concat_space: one`, `blank_line_between_import_groups`.
 - `.prettierrc`: `{ "singleQuote": true }`.
 - stylelint: standard-scss + tailwindcss configs, BEM `selector-class-pattern`.
-- npm scripts: `dev`, `build`, `lint` (ts+css+php), `lint:types` (`tsc --noEmit`), `translate:*` (wp i18n make-pot/update-po/make-mo/make-json). eslint via `typescript-eslint` flat config.
+- `package.json` scripts: `dev`, `build`, `lint` (ts+css+php), `lint:types` (`tsc --noEmit`), `translate:*` (wp i18n make-pot/update-po/make-mo/make-json). eslint via `typescript-eslint` flat config.
 
 ## New theme checklist
 
-1. Install composer/npm packages; verify `vite.config.js` uses `@roots/vite-plugin` + `@tailwindcss/vite`; fix the hardcoded `base` theme dir.
+1. Install composer/pnpm packages; verify `vite.config.js` uses `@roots/vite-plugin` + `@tailwindcss/vite`; fix the hardcoded `base` theme dir.
 2. Convert entries to TypeScript: `app.ts`/`editor.ts`, `templates/tsconfig.json`, `templates/livewire.d.ts`, `livewire` alias in vite config, update `@vite([...])` in the layout.
 3. Wire Livewire 4: `withRouting(wordpress: true)`, `@livewireStyles` + `@livewireScriptConfig`, `APP_KEY`.
 4. Copy base abstractions from `templates/`, set namespace + block category + text domain.

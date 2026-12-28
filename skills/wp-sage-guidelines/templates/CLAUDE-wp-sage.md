@@ -18,14 +18,14 @@
 Run from the theme directory:
 
 ```bash
-npm run dev          # Vite dev server (HMR)
-npm run build        # production build (also regenerates theme.json)
-npm run lint         # eslint (typescript-eslint) + stylelint + pint
-npm run lint:types   # tsc --noEmit
+pnpm dev             # Vite dev server (HMR)
+pnpm build           # production build (also regenerates theme.json)
+pnpm lint            # eslint (typescript-eslint) + stylelint + pint
+pnpm lint:types      # tsc --noEmit
 composer test        # Pest (if tests are set up)
 wp acorn acf:cache   # rebuild ACF Composer cache (blocks/fields not updating)
 wp acorn optimize:clear
-npm run translate    # regenerate .pot and update .po files
+pnpm translate       # regenerate .pot and update .po files
 ```
 
 ## Conventions
@@ -55,7 +55,7 @@ Non-negotiables:
 
 - After frontend/block changes: check the block in the Gutenberg editor (preview mode) **and** on the frontend at the local URL.
 - After adding a block/field group: `wp acorn acf:cache` if fields don't show up.
-- Before finishing: `npm run lint` (+ `composer test` when tests exist).
+- Before finishing: `pnpm lint` (+ `composer test` when tests exist).
 
 ## Project-specific notes
 

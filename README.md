@@ -46,8 +46,8 @@ directories, so install the "pairs with" skills together.
 ## Requirements
 
 - Docker Desktop (that's it for spawning — PHP/composer run in containers)
-- Node ≥ 18 on the host for the Vite dev server (`yarn dev`)
-- yarn (the skills are yarn-only by convention; stray `package-lock.json` files are removed)
+- Node ≥ 18 on the host for the Vite dev server (`pnpm dev`)
+- pnpm (the default; an existing theme with a `yarn.lock` or `package-lock.json` keeps its manager)
 
 ## Usage
 
