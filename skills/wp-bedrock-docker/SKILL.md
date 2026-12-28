@@ -200,7 +200,7 @@ Bedrock's shipped `.gitignore` already covers `.env`, `vendor/`, `web/wp/`, `web
 git init && git add -A && git commit -m "🎉 Initial commit"
 ```
 
-### 8. Finish: `bin/up.sh` + verification — MANDATORY last step
+### 8. Finish: `bin/up.sh` + verification
 
 End every scaffold by running the boot script — it starts ALL services (including the `node` one-shot that runs `yarn install`), syncs the domain, and prints the URL report:
 
@@ -221,7 +221,7 @@ The scaffold is NOT complete until all of these hold:
 
 - `test -d web/app/themes/<theme>/node_modules` (yarn install actually ran)
 - `test -f web/app/themes/<theme>/yarn.lock && ! test -f web/app/themes/<theme>/package-lock.json`
-- `CLAUDE.md` exists in the project root and `.claude/guidelines/` holds the wp-sage guidelines (snapshot step below); fill the remaining CLAUDE.md placeholders (multisite, project notes) — both are committed with the initial commit
+- `CLAUDE.md` exists in the project root and `.claude/guidelines/` holds the wp-sage guidelines (snapshot step above); fill the remaining CLAUDE.md placeholders (multisite, project notes) — commit both now, since step 7 ran before they existed
 - front returns 200 on the domain (curl with `--resolve` if the hosts entry needs the user's sudo)
 - the reply to the user ends with the URL report incl. WP admin credentials
 
@@ -267,7 +267,7 @@ Theme wiring: redis → `illuminate/redis` + `predis/predis` with host `redis`; 
 
 ## Report URLs after boot
 
-After `docker compose up -d` succeeds (verify each with curl first), ALWAYS end your reply with a URL summary so the user can click straight in — include only what is actually running. **The WP Admin row with working login/password is mandatory**: fresh spawn → the credentials passed to `wp core install` (`admin` / `admin`); imported DB → the local admin that `bin/db-import.sh` sets up (`admin` / `admin` by default, override with `WP_ADMIN_USER`/`WP_ADMIN_PASS` env). Never report credentials you haven't verified against the running site (`curl -s -o /dev/null -w '%{http_code}' -d 'log=admin&pwd=admin' <WP_HOME>/wp/wp-login.php` → `302` = valid, `200` = rejected).
+After `docker compose up -d` succeeds (verify each with curl first), end your reply with a URL summary so the user can click straight in — include only what is actually running. **The WP Admin row with working login/password is mandatory**: fresh spawn → the credentials passed to `wp core install` (`admin` / `admin`); imported DB → the local admin that `bin/db-import.sh` sets up (`admin` / `admin` by default, override with `WP_ADMIN_USER`/`WP_ADMIN_PASS` env). Never report credentials you haven't verified against the running site (`curl -s -o /dev/null -w '%{http_code}' -d 'log=admin&pwd=admin' <WP_HOME>/wp/wp-login.php` → `302` = valid, `200` = rejected).
 
 ```
 | Co | URL / host | Login |

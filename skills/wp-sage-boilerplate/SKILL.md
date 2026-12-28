@@ -43,7 +43,7 @@ Version rules (checked 2026-07): Livewire 4 requires Laravel ^10–^13 → pairs
 | `View/Composers/` | Acorn view composers (one per section/partial) |
 | `Common/` | Procedural WP setup (`ThemeSupport`, `Menu`, `Gutenberg`, `RESTApi`), `require`d from `setup.php` |
 | `Services/` + `Providers/` | Service classes registered via Acorn service providers |
-| `Livewire/` | Livewire 3 components (filterable lists, search, pagination) |
+| `Livewire/` | Livewire 4 components (filterable lists, search, pagination) |
 | `Directives/` | Custom Blade directives (extends `Log1x\SageDirectives\Directives\Directives`) |
 | `Helpers/` | Static helper classes (`ThemeHelper`, `TranslationHelper`) |
 
